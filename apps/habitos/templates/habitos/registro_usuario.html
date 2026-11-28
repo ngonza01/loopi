@@ -1,0 +1,10 @@
+{% extends 'habitos/fragmentos/base.html' %}
+{% block contenido %}
+    <div class="row">
+        <div class="col s12 m6 offset-m3">
+            <h5>Crear cuenta</h5>
+            {% include 'habitos/fragmentos/formulario.html' %}
+            <p class="center-align">¿Ya tienes cuenta? <a href="{% url 'habitos:iniciar-sesion' %}">Inicia sesión</a></p>
+        </div>
+    </div>
+{% endblock %}

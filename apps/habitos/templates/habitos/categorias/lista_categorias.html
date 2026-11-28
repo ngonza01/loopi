@@ -1,0 +1,30 @@
+{% extends 'habitos/fragmentos/base.html' %}
+{% block contenido %}
+    <div class="row">
+        <div class="col s12">
+            <h5>Categorías</h5>
+            {% if not categorias %}
+                <div class="card-panel teal lighten-5">No hay categorías. Se agregan desde el panel /admin.</div>
+            {% else %}
+                <table class="striped">
+                    <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Creación</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for categoria in categorias %}
+                        <tr>
+                            <td>{{ categoria.nombre }}</td>
+                            <td>{{ categoria.descripcion }}</td>
+                            <td>{{ categoria.creado|date:"d/m/Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

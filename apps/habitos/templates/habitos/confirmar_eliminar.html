@@ -1,0 +1,17 @@
+{% extends 'habitos/fragmentos/base.html' %}
+{% block contenido %}
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            <div class="card-panel">
+                <h5>¿Eliminar el hábito "{{ habito.nombre }}"?</h5>
+                <p>También se borrarán sus registros. Esta acción no se puede deshacer.</p>
+                {# solo este formulario (POST) borra el hábito #}
+                <form method="post">
+                    {% csrf_token %}
+                    <a href="{% url 'habitos:lista-habitos' %}" class="btn-flat">Cancelar</a>
+                    <button type="submit" class="btn red">Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

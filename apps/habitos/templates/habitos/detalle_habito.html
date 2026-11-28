@@ -1,0 +1,34 @@
+{% extends 'habitos/fragmentos/base.html' %}
+{% block contenido %}
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            <div class="card">
+                <div class="card-content">
+                    <span class="card-title">{{ habito.nombre }}</span>
+                    <p>{{ habito.descripcion }}</p>
+                    <h5 class="racha">Racha actual: {{ habito.racha_actual }} días</h5>
+                    <p><b>Hoy:</b> {% if habito.cumplido_hoy %}<span class="hecho">cumplido</span>{% else %}pendiente{% endif %}</p>
+                    <p><b>Categoría:</b> {{ habito.categoria|default:"Sin categoría" }}</p>
+                    <p><b>Meta diaria:</b> {{ habito.meta }} {{ habito.unidad }}</p>
+                    <p><b>Fecha de inicio:</b> {{ habito.fecha_inicio }}</p>
+                    <p><b>Activo:</b> {{ habito.activo|yesno:"Sí,No" }}</p>
+                    <br>
+                    <p><b>Últimos registros:</b></p>
+                    {# lista de los últimos registros; empty se muestra si no hay ninguno #}
+                    <ul class="collection">
+                        {% for registro in registros %}
+                            <li class="collection-item">{{ registro.fecha }}</li>
+                        {% empty %}
+                            <li class="collection-item grey-text">Todavía no hay registros.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-action">
+                    <a href="{{ habito.url_editar }}">Editar</a>
+                    <a href="{{ habito.url_eliminar }}">Eliminar</a>
+                    <a href="{% url 'habitos:lista-habitos' %}">Volver</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

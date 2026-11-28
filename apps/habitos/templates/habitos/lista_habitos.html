@@ -1,0 +1,59 @@
+{% extends 'habitos/fragmentos/base.html' %}
+{% block contenido %}
+    <div class="row">
+        <div class="col s12">
+            <h5>Mis hábitos
+                <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'habitos:crear-habito' %}">
+                    <i class="material-icons left">add</i>Nuevo hábito</a>
+            </h5>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col s12">
+            {% if not habitos %}
+                <div class="card-panel teal lighten-5">Aún no tienes hábitos. Crea el primero.</div>
+            {% else %}
+                <table class="striped">
+                    <thead>
+                    <tr>
+                        <th>Hoy</th>
+                        <th>Hábito</th>
+                        <th>Categoría</th>
+                        <th>Meta</th>
+                        <th>Racha</th>
+                        <th>Opciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {# una fila por cada hábito #}
+                    {% for habito in habitos %}
+                        <tr>
+                            <td>
+                                {# botón para marcar o desmarcar el día de hoy #}
+                                <form method="post" action="{{ habito.url_registrar }}">
+                                    {% csrf_token %}
+                                    {% if habito.cumplido_hoy %}
+                                        <button class="btn-flat hecho" title="Quitar registro de hoy"><i class="material-icons">check_circle</i></button>
+                                    {% else %}
+                                        <button class="btn-flat pendiente" title="Marcar como cumplido hoy"><i class="material-icons">radio_button_unchecked</i></button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td>{{ habito.nombre }}</td>
+                            <td>{{ habito.categoria|default:"-" }}</td>
+                            <td>{{ habito.meta }} {{ habito.unidad }}</td>
+                            <td class="racha">{{ habito.racha_actual }} días</td>
+                            <td>
+                                {# botones de ver, editar y eliminar #}
+                                <a class="btn-floating btn-small green" href="{{ habito.url_detalle }}"><i class="material-icons">visibility</i></a>
+                                <a class="btn-floating btn-small blue" href="{{ habito.url_editar }}"><i class="material-icons">edit</i></a>
+                                <a class="btn-floating btn-small red" href="{{ habito.url_eliminar }}"><i class="material-icons">delete</i></a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

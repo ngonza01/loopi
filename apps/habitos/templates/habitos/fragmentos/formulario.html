@@ -1,0 +1,30 @@
+{% load widget_tweaks %}
+{# Formulario reutilizable: se usa en login, registro, crear y editar #}
+{# "boton" es el texto del botón y lo manda cada vista #}
+<form method="post">
+    {# csrf_token protege el formulario (Django lo exige en los POST) #}
+    {% csrf_token %}
+    {# recorremos cada campo del formulario #}
+    {% for field in form %}
+        <div class="row">
+            {% if field.errors %}
+                {{ field.errors }}
+            {% endif %}
+            {# las casillas (checkbox) se dibujan distinto en Materialize #}
+            {% if field|widget_type == 'checkboxinput' %}
+                <p class="col s12">
+                    {% render_field field %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </p>
+            {% else %}
+                <div class="input-field col s12">
+                    {% render_field field class+="validate" %}
+                    <label for="{{ field.id_for_label }}" class="active">{{ field.label }}</label>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    <div class="row">
+        <button class="btn waves-effect waves-light right teal darken-1" type="submit">{{ boton }}</button>
+    </div>
+</form>

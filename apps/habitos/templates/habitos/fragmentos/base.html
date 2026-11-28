@@ -1,0 +1,46 @@
+{# Plantilla base: todas las páginas la heredan con extends #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Loopi</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.100.2/css/materialize.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .errorlist { color: #F44336 !important; }
+        .racha { color: #ef6c00; font-weight: bold; }
+        .hecho { color: #2e7d32; }
+        .pendiente { color: #9e9e9e; }
+    </style>
+</head>
+<body>
+{# barra de arriba; los enlaces solo se ven si hay sesión iniciada #}
+<nav class="teal darken-1" role="navigation">
+    <div class="nav-wrapper container">
+        <a href="{% url 'habitos:lista-habitos' %}" class="brand-logo">Loopi</a>
+        {% if request.user.is_authenticated %}
+            <ul class="right">
+                <li><a href="{% url 'habitos:lista-habitos' %}">Mis hábitos</a></li>
+                <li><a href="{% url 'habitos:lista-categorias' %}">Categorías</a></li>
+                <li><a href="{% url 'habitos:cerrar-sesion' %}">Salir</a></li>
+            </ul>
+        {% endif %}
+    </div>
+</nav>
+<div class="container">
+    <div class="section">
+        {# aquí va el contenido de cada página #}
+        {% block contenido %}{% endblock %}
+    </div>
+</div>
+
+<script type="text/javascript" src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.100.2/js/materialize.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('select').material_select();
+    });
+</script>
+</body>
+</html>
