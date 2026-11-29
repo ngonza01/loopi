@@ -2,9 +2,16 @@
 {% block contenido %}
     <div class="row">
         <div class="col s12">
-            <h5>Categorías</h5>
+            <h5>Categorías
+                <a class="waves-effect waves-light btn right teal darken-1" href="{% url 'habitos:crear-categoria' %}">
+                    <i class="material-icons left">add</i>Nueva categoría</a>
+            </h5>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col s12">
             {% if not categorias %}
-                <div class="card-panel teal lighten-5">No hay categorías. Se agregan desde el panel /admin.</div>
+                <div class="card-panel teal lighten-5">Aún no tienes categorías. Crea la primera.</div>
             {% else %}
                 <table class="striped">
                     <thead>
@@ -12,14 +19,21 @@
                         <th>Nombre</th>
                         <th>Descripción</th>
                         <th>Creación</th>
+                        <th>Opciones</th>
                     </tr>
                     </thead>
                     <tbody>
                     {% for categoria in categorias %}
                         <tr>
                             <td>{{ categoria.nombre }}</td>
-                            <td>{{ categoria.descripcion }}</td>
+                            <td>{{ categoria.descripcion|default:"-" }}</td>
                             <td>{{ categoria.creado|date:"d/m/Y" }}</td>
+                            <td>
+                                <a class="btn-floating btn-small blue" href="{{ categoria.url_editar }}">
+                                    <i class="material-icons">edit</i></a>
+                                <a class="btn-floating btn-small red" href="{{ categoria.url_eliminar }}">
+                                    <i class="material-icons">delete</i></a>
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>

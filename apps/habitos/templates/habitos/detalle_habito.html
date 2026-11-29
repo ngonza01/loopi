@@ -7,21 +7,48 @@
                     <span class="card-title">{{ habito.nombre }}</span>
                     <p>{{ habito.descripcion }}</p>
                     <h5 class="racha">Racha actual: {{ habito.racha_actual }} días</h5>
+                    <p><b>Cumplimiento 30 días:</b> {{ habito.porcentaje_30d }}%</p>
                     <p><b>Hoy:</b> {% if habito.cumplido_hoy %}<span class="hecho">cumplido</span>{% else %}pendiente{% endif %}</p>
                     <p><b>Categoría:</b> {{ habito.categoria|default:"Sin categoría" }}</p>
+                    <p><b>Frecuencia:</b> {{ habito.get_frecuencia_display }}</p>
                     <p><b>Meta diaria:</b> {{ habito.meta }} {{ habito.unidad }}</p>
+                    {% if habito.hora_recordatorio %}
+                        <p><b>Recordatorio:</b> {{ habito.hora_recordatorio|time:"H:i" }}</p>
+                    {% endif %}
                     <p><b>Fecha de inicio:</b> {{ habito.fecha_inicio }}</p>
                     <p><b>Activo:</b> {{ habito.activo|yesno:"Sí,No" }}</p>
                     <br>
+                    <form method="post" action="{{ habito.url_registrar }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ habito.url_detalle }}">
+                        <button type="submit" class="btn waves-effect waves-light teal darken-1">
+                            {% if habito.cumplido_hoy %}Desmarcar hoy{% else %}Marcar como cumplido hoy{% endif %}
+                        </button>
+                    </form>
+                    <br>
                     <p><b>Últimos registros:</b></p>
-                    {# lista de los últimos registros; empty se muestra si no hay ninguno #}
-                    <ul class="collection">
+                    <table class="striped">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cantidad</th>
+                            <th>Nota</th>
+                        </tr>
+                        </thead>
+                        <tbody>
                         {% for registro in registros %}
-                            <li class="collection-item">{{ registro.fecha }}</li>
+                            <tr>
+                                <td>{{ registro.fecha|date:"d-m-Y" }}</td>
+                                <td>{{ registro.cantidad }}</td>
+                                <td>{{ registro.nota|default:"-" }}</td>
+                            </tr>
                         {% empty %}
-                            <li class="collection-item grey-text">Todavía no hay registros.</li>
+                            <tr>
+                                <td colspan="3" class="grey-text">Todavía no hay registros.</td>
+                            </tr>
                         {% endfor %}
-                    </ul>
+                        </tbody>
+                    </table>
                 </div>
                 <div class="card-action">
                     <a href="{{ habito.url_editar }}">Editar</a>

@@ -1,0 +1,16 @@
+{% extends 'habitos/fragmentos/base.html' %}
+{% block contenido %}
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            <div class="card-panel">
+                <h5>¿Eliminar la categoría "{{ categoria.nombre }}"?</h5>
+                <p>Los hábitos asociados quedarán sin categoría, pero no se eliminarán.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <a href="{% url 'habitos:lista-categorias' %}" class="btn-flat">Cancelar</a>
+                    <button type="submit" class="btn red">Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
