@@ -1,7 +1,7 @@
 # Loopi – CRUD de hábitos con Django
 
 Adaptación del ejemplo del curso `simple-crud-django` (películas) a Loopi (hábitos).
-Actualizado a Django 4.2 para que funcione con Python actual.
+Actualizado a Django 5.2 para que funcione con Python actual.
 
 ## Despliegue local
 
