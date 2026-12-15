@@ -7,15 +7,25 @@ actualizado a Django 4.2 para que funcione con versiones actuales de Python.
 
 import os
 
+import dj_database_url
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# ADVERTENCIA: clave solo para desarrollo local
-SECRET_KEY = 'loopi-clave-de-desarrollo-local'
+# En la nube (Render) estos valores se leen de variables de entorno.
+# Si no existen se usan los de desarrollo, así en el computador funciona igual que antes.
+SECRET_KEY = os.environ.get('SECRET_KEY', 'loopi-clave-de-desarrollo-local')
 
-# ADVERTENCIA: no usar DEBUG = True en producción
-DEBUG = True
+# en Render se define DEBUG=False
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = []
+
+# Render entrega el dominio público en esta variable (loopi-grupo10.onrender.com)
+RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_HOST}')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -25,12 +35,17 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'widget_tweaks',
+    # permite que la app de Capacitor (otro origen) llame a la API
+    'corsheaders',
     # registrar nuestra aplicación
     'apps.habitos',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # WhiteNoise sirve los archivos estáticos (CSS del admin) en producción
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -59,12 +74,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'loopi.wsgi.application'
 
-# Base de datos SQLite (igual que el ejemplo)
+# Base de datos: en el computador SQLite (igual que antes) y en Render PostgreSQL,
+# que Render entrega en la variable DATABASE_URL.
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
+    'default': dj_database_url.config(
+        default='sqlite:///' + os.path.join(BASE_DIR, 'db.sqlite3'),
+        conn_max_age=600,
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -81,7 +97,26 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = '/static/'
+# carpeta donde collectstatic junta los archivos para producción
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = '/'
+
+# ---------- App móvil (Capacitor) ----------
+# Dentro de la app instalada el origen es https://localhost (Android)
+# o capacitor://localhost (iOS). Solo esos orígenes pueden llamar a la API.
+CORS_ALLOWED_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost']
+CORS_URLS_REGEX = r'^/api/.*$'
+
+# ---------- Producción ----------
+if not DEBUG:
+    # Render atiende por HTTPS y le pasa la petición a Django por un proxy
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
