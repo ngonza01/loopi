@@ -1,0 +1,11 @@
+{
+  "appId": "cl.unab.loopi",
+  "appName": "Loopi",
+  "webDir": "mobile",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

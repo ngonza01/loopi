@@ -1,0 +1,20 @@
+{
+  "name": "loopi-movil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App híbrida de Loopi (Android/iOS) hecha con Capacitor a partir de la carpeta mobile/",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios",
+    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}
