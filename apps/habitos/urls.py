@@ -26,6 +26,12 @@ urlpatterns = [
     path('salir/', views.cerrar_sesion, name='cerrar-sesion'),
     path('categorias/', include(rutas_categorias)),
     path('habitos/', include(rutas_habitos)),
+    # API para la app móvil (JSON)
+    path('api/v1/token/', api.api_token, name='api-token'),
+    path('api/v1/registrarse/', api.api_registrarse, name='api-registrarse'),
+    path('api/v1/salir/', api.api_salir, name='api-salir'),
+    path('api/v1/resumen/', api.api_resumen, name='api-resumen'),
     path('api/v1/habitos/', api.api_habitos, name='api-habitos'),
     path('api/v1/habitos/<int:pk>/', api.api_habito_detalle, name='api-habito-detalle'),
+    path('api/v1/habitos/<int:pk>/registrar/', api.api_registrar, name='api-registrar'),
 ]

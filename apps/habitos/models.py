@@ -1,3 +1,4 @@
+import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -144,6 +145,10 @@ class Habito(ModeloBase):
     def porcentaje(self, dias=30):
         return self.porcentaje_30d(dias=dias)
 
+    def porcentaje_semanal(self):
+        # lo que muestra la lista "Mis hábitos" del mockup (ej: "86 % semanal")
+        return self.porcentaje_30d(dias=7)
+
 
 # Cada registro significa "este hábito se cumplió este día"
 class Registro(models.Model):
@@ -170,3 +175,34 @@ class Registro(models.Model):
 
     def __str__(self):
         return f'{self.habito} - {self.fecha}'
+
+
+# Token para que la app móvil (Capacitor) inicie sesión sin cookies.
+# La API de la semana 9 usaba la sesión de la web (@login_required), pero una
+# app instalada en el teléfono no comparte esa cookie; por eso cada usuario
+# tiene una clave propia que la app envía en la cabecera Authorization.
+class TokenApi(models.Model):
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='token_api',
+        verbose_name='Usuario',
+    )
+    clave = models.CharField(max_length=40, unique=True)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Token de la API'
+        verbose_name_plural = 'Tokens de la API'
+
+    @classmethod
+    def para(cls, usuario):
+        # devuelve el token del usuario y, si no tiene, le crea uno al azar
+        token, _ = cls.objects.get_or_create(
+            usuario=usuario,
+            defaults={'clave': secrets.token_hex(20)},
+        )
+        return token
+
+    def __str__(self):
+        return f'Token de {self.usuario}'
