@@ -1,0 +1,10 @@
+{
+  "name": "loopi",
+  "short_name": "loopi",
+  "description": "Un poco mejor, cada día.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#F7F7F4",
+  "theme_color": "#2E7D6B",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

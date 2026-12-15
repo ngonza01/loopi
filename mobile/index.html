@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2E7D6B">
+  <title>loopi</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icono.svg">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!--
+  App móvil de Loopi (semana 11).
+  Cada <section> es una de las 6 pantallas del mockup de Figma Make (carpeta Mockup/):
+  01 Iniciar sesión, 02 Error de acceso, 03 Crear cuenta, 04 Usuario duplicado,
+  05 Mis hábitos y 06 Nuevo hábito. Los estados de error (02 y 04) se muestran
+  dentro de las pantallas 01 y 03. Los datos vienen de la API de Django (app.js).
+  Capacitor empaqueta esta misma carpeta como app Android/iOS.
+-->
+<div class="telefono">
+
+  <!-- 01 · Iniciar sesión  /  02 · Error de acceso -->
+  <section class="vista" id="login">
+    <header class="cabecera">
+      <h1 class="marca">loopi</h1>
+      <p class="eslogan">Un poco mejor, cada día</p>
+    </header>
+    <form class="contenido" id="form-login" novalidate>
+      <h2 class="titulo">Qué bueno<br>verte de nuevo.</h2>
+      <p class="bajada">Inicia sesión y sigue a tu ritmo.</p>
+      <label class="campo">Nombre de usuario
+        <input name="usuario" placeholder="Tu nombre de usuario" autocomplete="username" autocapitalize="none" required>
+      </label>
+      <label class="campo">Contraseña
+        <span class="con-ojo">
+          <input name="clave" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+          <button type="button" class="ojo" aria-label="Mostrar contraseña"></button>
+        </span>
+      </label>
+      <a href="#" class="enlace" id="olvide">¿Olvidaste tu contraseña?</a>
+      <!-- pantalla 02: aparece solo si el login falla -->
+      <div class="alerta" hidden>
+        <i class="ic-alerta"></i>
+        <span>Usuario o contraseña incorrectos.<br>Revisa tus datos e inténtalo de nuevo.</span>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión <i class="ic-flecha"></i></button>
+      <p class="pie">¿Es tu primera vez aquí?<a href="#registro" data-ir="registro">Crear una cuenta</a></p>
+    </form>
+  </section>
+
+  <!-- 03 · Crear cuenta  /  04 · Usuario duplicado -->
+  <section class="vista" id="registro">
+    <header class="cabecera">
+      <h1 class="marca">loopi</h1>
+      <p class="eslogan">Empieza por ti</p>
+    </header>
+    <form class="contenido" id="form-registro" novalidate>
+      <h2 class="titulo">Crea tu cuenta</h2>
+      <p class="bajada">Tu próximo hábito empieza aquí.</p>
+      <label class="campo" data-campo="usuario">Nombre de usuario
+        <input name="usuario" placeholder="Tu nombre de usuario" autocomplete="username" autocapitalize="none" required>
+        <!-- pantalla 04: mensaje y sugerencia si el usuario ya existe -->
+        <small class="error-campo"></small>
+        <small class="ayuda-error"></small>
+      </label>
+      <label class="campo">Correo electrónico
+        <input name="correo" type="email" placeholder="tu@correo.com" autocomplete="email">
+      </label>
+      <label class="campo" data-campo="clave">Contraseña
+        <span class="con-ojo">
+          <input name="clave" type="password" placeholder="Crea una contraseña" autocomplete="new-password" required>
+          <button type="button" class="ojo" aria-label="Mostrar contraseña"></button>
+        </span>
+        <small class="error-campo"></small>
+        <small class="ayuda">Usa al menos 8 caracteres.</small>
+      </label>
+      <button class="btn" type="submit">Crear cuenta <i class="ic-flecha"></i></button>
+      <p class="pie">¿Ya tienes una cuenta?<a href="#login" data-ir="login">Iniciar sesión</a></p>
+    </form>
+  </section>
+
+  <!-- 05 · Mis hábitos -->
+  <section class="vista" id="habitos">
+    <div class="contenido">
+      <div class="encabezado">
+        <div>
+          <p class="saludo">Hola, <span id="nombre-usuario">–</span> · <a href="#" id="btn-salir">Salir</a></p>
+          <h2 class="titulo">Mis hábitos</h2>
+        </div>
+        <button class="btn btn-chico" data-ir="nuevo"><i class="ic-mas"></i> Nuevo hábito</button>
+      </div>
+
+      <div class="progreso">
+        <p class="eslogan">Tu progreso de hoy</p>
+        <div class="progreso-fila">
+          <strong id="prog-porcentaje">0 %</strong>
+          <span id="prog-texto">0 de 0 hábitos completados</span>
+        </div>
+        <div class="barra"><i id="prog-barra"></i></div>
+      </div>
+
+      <!-- semana actual de lunes a domingo; el punto indica días con hábitos cumplidos -->
+      <div class="semana" id="semana"></div>
+
+      <div class="lista-titulo"><h3>Hábitos activos</h3><span id="cantidad">–</span></div>
+      <div id="lista"><p class="vacio">Cargando…</p></div>
+      <p class="nota">Toca el círculo para completar tu hábito.</p>
+    </div>
+  </section>
+
+  <!-- 06 · Nuevo hábito (también se usa para editar) -->
+  <section class="vista" id="nuevo">
+    <form class="contenido" id="form-habito" novalidate>
+      <div class="barra-atras">
+        <button type="button" class="atras" data-ir="habitos" aria-label="Volver"><i class="ic-atras"></i></button>
+        <span id="form-titulo">Nuevo hábito</span>
+      </div>
+      <h2 class="titulo">Empieza en pequeño.</h2>
+      <p class="bajada">La constancia hace el resto.</p>
+      <label class="campo">Nombre del hábito
+        <input name="nombre" placeholder="Ej: Meditar" maxlength="150" required>
+      </label>
+      <label class="campo">Descripción
+        <span class="con-opcional">
+          <textarea name="descripcion" rows="3" maxlength="256" placeholder="¿Para qué quieres este hábito?"></textarea>
+          <small>Opcional</small>
+        </span>
+      </label>
+      <p class="subtitulo">Repetición</p>
+      <div class="dos">
+        <label class="campo chico">Cada<input name="cada" type="number" min="1" value="1" inputmode="numeric"></label>
+        <label class="campo chico">Unidad de repetición
+          <select name="repeticion"><option value="dia">Día</option><option value="semana">Semana</option></select>
+        </label>
+      </div>
+      <div class="info"><i class="ic-calendario"></i><div><b id="rep-titulo">Todos los días</b><small>Un pequeño compromiso contigo.</small></div></div>
+      <p class="nota izq">Podrás editarlo cuando lo necesites.</p>
+      <p class="error-form"></p>
+      <button class="btn" type="submit" id="btn-guardar">Guardar hábito</button>
+      <button type="button" class="cancelar" data-ir="habitos">Cancelar</button>
+    </form>
+  </section>
+
+  <!-- confirmación al tocar el basurero -->
+  <div class="modal" id="modal-borrar" hidden>
+    <div class="modal-caja">
+      <h3>¿Borrar «<span id="borrar-nombre"></span>»?</h3>
+      <p>Se eliminará el hábito y su historial. No se puede deshacer.</p>
+      <button class="btn btn-rojo" id="borrar-si">Borrar hábito</button>
+      <button class="cancelar" id="borrar-no">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
